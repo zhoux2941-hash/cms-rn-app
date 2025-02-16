@@ -1,31 +1,36 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { useState, useCallback } from 'react';
+import { View } from '@/components/Themed';
+import NewsCarousel from '@/components/news/NewsCarousel';
+import NewsCategories from '@/components/news/NewsCategories';
+import HotNewsList from '@/components/news/HotNewsList';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+export default function HomeScreen() {
+  const [refreshing, setRefreshing] = useState(false);
 
-export default function TabOneScreen() {
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    // TODO: 刷新数据
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
-    </View>
+    <ScrollView 
+      style={styles.container} 
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+    >
+      <NewsCarousel />
+      <NewsCategories />
+      <HotNewsList />
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
+    backgroundColor: '#f5f5f5',
   },
 });
