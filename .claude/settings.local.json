@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p \"D:\\\\L1\\\\my-worktrees\\\\repo-74\\\\qwen-bench-repo-74-qwen-20260615-144858\\\\src\\\\services\\\\notification\")",
+      "Bash(mkdir -p \"D:\\\\L1\\\\my-worktrees\\\\repo-74\\\\qwen-bench-repo-74-qwen-20260615-144858\\\\components\\\\notification\")",
+      "Bash(npx tsc:*)",
+      "Bash(npx --package=typescript tsc --noEmit)"
+    ]
+  }
+}

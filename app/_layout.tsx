@@ -53,6 +53,7 @@ function RootLayoutNav() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="notifications" options={{ title: '消息通知', animation: 'slide_from_right' }} />
       </Stack>
     </ThemeProvider>
   );
