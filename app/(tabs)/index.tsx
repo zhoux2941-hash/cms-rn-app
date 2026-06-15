@@ -4,23 +4,28 @@ import { View } from '@/components/Themed';
 import NewsCarousel from '@/components/news/NewsCarousel';
 import NewsCategories from '@/components/news/NewsCategories';
 import HotNewsList from '@/components/news/HotNewsList';
+import UpdateBanner from '@/components/news/UpdateBanner';
+import { useVersionContext } from '@/src/context/VersionContext';
 
 export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
+  const { checkForUpdate } = useVersionContext();
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    // TODO: 刷新数据
-    setTimeout(() => {
+    try {
+      await checkForUpdate();
+    } finally {
       setRefreshing(false);
-    }, 2000);
-  }, []);
+    }
+  }, [checkForUpdate]);
 
   return (
-    <ScrollView 
-      style={styles.container} 
+    <ScrollView
+      style={styles.container}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
+      <UpdateBanner />
       <NewsCarousel />
       <NewsCategories />
       <HotNewsList />

@@ -25,7 +25,17 @@ export interface NewsDetail {
   readCount: number;
 }
 
+api.interceptors.response.use((response) => {
+  const serverVersion = response.headers['x-content-schema-version'];
+  if (serverVersion) {
+    newsService._lastObservedVersion = parseInt(serverVersion, 10);
+  }
+  return response;
+});
+
 export const newsService = {
+  _lastObservedVersion: null as number | null,
+
   // 获取新闻列表
   getNewsList: async (categoryId?: number, page: number = 1) => {
     const { data } = await api.get(API_ENDPOINTS.NEWS_LIST, {

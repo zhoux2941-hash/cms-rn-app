@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la \"D:/L1/my-worktrees/repo-80/opus-bench-repo-80-opus-20260615-155129/app/\\(tabs\\)/\")",
+      "Bash(npx expo:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)"
+    ]
+  }
+}
