@@ -10,7 +10,12 @@ export interface NewsItem {
   id: number;
   title: string;
   summary: string;
-  image: string;
+  images: string[];
+}
+
+export interface CarouselItem {
+  id: number;
+  images: string[];
 }
 
 export interface NewsDetail {

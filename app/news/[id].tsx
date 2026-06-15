@@ -1,10 +1,14 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import ImageGallery from '@/components/ImageGallery';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
+  const [galleryVisible, setGalleryVisible] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(0);
 
   const newsDetail = {
     title: title as string,
@@ -26,11 +30,18 @@ export default function NewsDetailScreen() {
     tags: ['人工智能', '科技创新', '医疗科技'],
   };
 
+  const openGallery = (index: number) => {
+    setGalleryIndex(index);
+    setGalleryVisible(true);
+  };
+
   return (
     <>
       <Stack.Screen options={{ title: title as string }} />
       <ScrollView style={styles.container}>
-        <Image source={newsDetail.images[0]} style={styles.headerImage} />
+        <Pressable onPress={() => openGallery(0)}>
+          <Image source={newsDetail.images[0]} style={styles.headerImage} />
+        </Pressable>
         <View style={styles.content}>
           <Text style={styles.title}>{newsDetail.title}</Text>
 
@@ -55,7 +66,9 @@ export default function NewsDetailScreen() {
 
           <View style={styles.imageGrid}>
             {newsDetail.images.slice(1).map((image, index) => (
-              <Image key={index} source={image} style={styles.gridImage} />
+              <Pressable key={index} style={styles.gridImageWrapper} onPress={() => openGallery(index + 1)}>
+                <Image source={image} style={styles.gridImage} />
+              </Pressable>
             ))}
           </View>
 
@@ -64,6 +77,13 @@ export default function NewsDetailScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <ImageGallery
+        images={newsDetail.images}
+        visible={galleryVisible}
+        initialIndex={galleryIndex}
+        onClose={() => setGalleryVisible(false)}
+      />
     </>
   );
 }
@@ -144,10 +164,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     backgroundColor: 'transparent',
   },
-  gridImage: {
+  gridImageWrapper: {
     flex: 1,
-    height: 120,
     marginHorizontal: 5,
+  },
+  gridImage: {
+    width: '100%',
+    height: 120,
     borderRadius: 8,
   },
   footer: {
