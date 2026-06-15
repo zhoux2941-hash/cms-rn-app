@@ -3,26 +3,30 @@ import { useState, useCallback } from 'react';
 import { View } from '@/components/Themed';
 import NewsCarousel from '@/components/news/NewsCarousel';
 import NewsCategories from '@/components/news/NewsCategories';
+import NewsList from '@/components/news/NewsList';
 import HotNewsList from '@/components/news/HotNewsList';
+import { useCategories } from '@/src/store/CategoryContext';
 
 export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
+  const { defaultCategory, refresh } = useCategories();
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    // TODO: 刷新数据
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
-  }, []);
+    await refresh();
+    setRefreshing(false);
+  }, [refresh]);
 
   return (
-    <ScrollView 
-      style={styles.container} 
+    <ScrollView
+      style={styles.container}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <NewsCarousel />
-      <NewsCategories />
+      <NewsCategories selectedSlug={defaultCategory?.slug} />
+      {defaultCategory && (
+        <NewsList categorySlug={defaultCategory.slug} />
+      )}
       <HotNewsList />
     </ScrollView>
   );

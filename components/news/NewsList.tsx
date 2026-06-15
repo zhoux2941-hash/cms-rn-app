@@ -3,9 +3,21 @@ import { useState, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import { useCategories } from '@/src/store/CategoryContext';
+import { findCategoryBySlug } from '@/src/utils/categoryResolution';
 
-export default function NewsList({ categoryId }: { categoryId: number }) {
+interface NewsListProps {
+  /** 分类 slug，用于查找对应的数字 id 传给 API */
+  categorySlug: string;
+}
+
+export default function NewsList({ categorySlug }: NewsListProps) {
+  const { categories } = useCategories();
   const [refreshing, setRefreshing] = useState(false);
+
+  // 从 slug 解析出分类对象
+  const category = findCategoryBySlug(categories, categorySlug);
+
   const [news] = useState([
     {
       id: 1,
@@ -39,39 +51,39 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
     },
   ]);
 
-  /*
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const fetchNews = async () => {
-    try {
-      setLoading(true);
-      const data = await newsService.getNewsList(categoryId);
-      setNews(data.items);
-    } catch (error) {
-      console.error('获取新闻列表失败:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await fetchNews();
-    setRefreshing(false);
-  }, [categoryId]);
-
-  useEffect(() => {
-    fetchNews();
-  }, [categoryId]);
-  */
+  // 真实 API 调用（后端就绪后取消注释）:
+  // const [news, setNews] = useState<NewsItem[]>([]);
+  // const [loading, setLoading] = useState(false);
+  //
+  // const fetchNews = async () => {
+  //   if (!category) return;
+  //   try {
+  //     setLoading(true);
+  //     const data = await newsService.getNewsList(category.id);
+  //     setNews(data.items);
+  //   } catch (error) {
+  //     console.error('获取新闻列表失败:', error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+  //
+  // useEffect(() => { fetchNews(); }, [category?.id]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    // TODO: 刷新数据
+    // TODO: 接入真实刷新
     setTimeout(() => setRefreshing(false), 2000);
   }, []);
+
+  // slug 对应的分类不存在或已下线
+  if (!category) {
+    return (
+      <View style={styles.empty}>
+        <Text style={styles.emptyText}>该分类暂无内容</Text>
+      </View>
+    );
+  }
 
   const renderItem = ({ item }: { item: { id: number; title: string; summary: string; image: string } }) => (
     <Pressable
@@ -134,5 +146,15 @@ const styles = StyleSheet.create({
   newsSummary: {
     fontSize: 14,
     color: '#666',
+  },
+  empty: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f5f5f5',
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#999',
   },
 });
