@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL, API_ENDPOINTS } from './config';
+import type { Category } from '@/src/types/category';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -41,8 +42,8 @@ export const newsService = {
   },
 
   // 获取新闻分类
-  getCategories: async () => {
-    const { data } = await api.get(API_ENDPOINTS.CATEGORIES);
+  getCategories: async (): Promise<Category[]> => {
+    const { data } = await api.get<Category[]>(API_ENDPOINTS.CATEGORIES);
     return data;
   }
 };
