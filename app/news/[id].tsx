@@ -1,66 +1,97 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
+import { useState } from 'react';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { articleDetails } from '@/src/mocks/articles';
+import { getDefaultSource, sortSources } from '@/src/types/displayRules';
+import type { SourceVersion } from '@/src/types/article';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
+  const articleId = Number(id);
+  const detail = articleDetails[articleId];
 
-  const newsDetail = {
-    title: title as string,
-    publishTime: '2024-03-10 14:30',
-    author: '张记者',
-    source: '科技日报',
-    readCount: 2341,
-    content: `人工智能技术正在深刻改变着我们的生活方式。最新研究显示，AI在医疗诊断领域取得重大突破，准确率已达到95%以上。
+  const sortedSources = sortSources(detail.sources, detail.article.primarySourceId);
+  const [activeSource, setActiveSource] = useState<SourceVersion>(
+    () => getDefaultSource(detail)
+  );
 
-专家表示，这项技术将为偏远地区的医疗资源不足问题提供新的解决方案。通过AI辅助诊断系统，基层医院也能提供高质量的初步诊断服务。
-
-此外，AI技术在教育、交通等领域也展现出巨大潜力。例如：
-• 智能教育系统可以为学生提供个性化学习方案
-• 自动驾驶技术大幅提升道路安全性
-• 智能城市管理提高资源利用效率
-
-未来，随着技术的不断进步，AI将在更多领域发挥重要作用。`,
-    images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
-    tags: ['人工智能', '科技创新', '医疗科技'],
-  };
+  const { article } = detail;
+  const hasMultipleSources = sortedSources.length > 1;
 
   return (
     <>
       <Stack.Screen options={{ title: title as string }} />
       <ScrollView style={styles.container}>
-        <Image source={newsDetail.images[0]} style={styles.headerImage} />
-        <View style={styles.content}>
-          <Text style={styles.title}>{newsDetail.title}</Text>
+        <Image source={activeSource.images[0]} style={styles.headerImage} />
+        <View style={styles.body}>
+          {/* 文章级标题（不随来源切换） */}
+          <Text style={styles.title}>{article.title}</Text>
 
+          {/* 来源切换器：仅多来源时显示 */}
+          {hasMultipleSources && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.sourceSwitcher}
+            >
+              {sortedSources.map((source) => (
+                <Pressable
+                  key={source.id}
+                  style={[
+                    styles.sourcePill,
+                    source.id === activeSource.id && styles.sourcePillActive,
+                  ]}
+                  onPress={() => setActiveSource(source)}
+                >
+                  <Text
+                    style={[
+                      styles.sourcePillText,
+                      source.id === activeSource.id && styles.sourcePillTextActive,
+                    ]}
+                  >
+                    {source.sourceName}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
+
+          {/* 当前来源元信息（随来源切换） */}
           <View style={styles.meta}>
             <View style={styles.metaLeft}>
-              <Text style={styles.source}>{newsDetail.source}</Text>
+              <Text style={styles.source}>{activeSource.sourceName}</Text>
               <Text style={styles.dot}>·</Text>
-              <Text style={styles.author}>{newsDetail.author}</Text>
+              <Text style={styles.author}>{activeSource.author}</Text>
             </View>
-            <Text style={styles.time}>{newsDetail.publishTime}</Text>
+            <Text style={styles.time}>{activeSource.publishTime}</Text>
           </View>
 
+          {/* 文章级标签（不随来源切换） */}
           <View style={styles.tags}>
-            {newsDetail.tags.map((tag, index) => (
+            {article.tags.map((tag, index) => (
               <Text key={index} style={styles.tag}>
                 {tag}
               </Text>
             ))}
           </View>
 
-          <Text style={styles.content}>{newsDetail.content}</Text>
+          {/* 当前来源正文（随来源切换） */}
+          <Text style={styles.contentText}>{activeSource.content}</Text>
 
-          <View style={styles.imageGrid}>
-            {newsDetail.images.slice(1).map((image, index) => (
-              <Image key={index} source={image} style={styles.gridImage} />
-            ))}
-          </View>
+          {/* 当前来源图片（随来源切换） */}
+          {activeSource.images.length > 1 && (
+            <View style={styles.imageGrid}>
+              {activeSource.images.slice(1).map((image, index) => (
+                <Image key={index} source={image} style={styles.gridImage} />
+              ))}
+            </View>
+          )}
 
+          {/* 文章级阅读数（不随来源切换） */}
           <View style={styles.footer}>
-            <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
+            <Text style={styles.readCount}>阅读 {article.readCount}</Text>
           </View>
         </View>
       </ScrollView>
@@ -77,12 +108,38 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 240,
   },
+  body: {
+    padding: 15,
+    backgroundColor: '#fff',
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 16,
     lineHeight: 32,
     paddingHorizontal: 5,
+  },
+  sourceSwitcher: {
+    marginBottom: 16,
+    flexGrow: 0,
+  },
+  sourcePill: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#f0f0f0',
+    marginRight: 10,
+  },
+  sourcePillActive: {
+    backgroundColor: '#0066cc',
+  },
+  sourcePillText: {
+    fontSize: 13,
+    color: '#666',
+  },
+  sourcePillTextActive: {
+    color: '#fff',
+    fontWeight: '500',
   },
   meta: {
     flexDirection: 'row',
@@ -131,7 +188,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginBottom: 8,
   },
-  content: {
+  contentText: {
     fontSize: 16,
     lineHeight: 26,
     color: '#333',
