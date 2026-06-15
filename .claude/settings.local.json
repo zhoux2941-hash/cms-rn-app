@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc:*)",
+      "Bash(grep -A 20 '\"\"devDependencies\"\"' package.json)",
+      "Bash(npm install:*)"
+    ]
+  }
+}

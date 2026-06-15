@@ -2,6 +2,8 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import CommentCount from '@/components/news/CommentCount';
+import CommentSection from '@/components/news/CommentSection';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
@@ -40,7 +42,11 @@ export default function NewsDetailScreen() {
               <Text style={styles.dot}>·</Text>
               <Text style={styles.author}>{newsDetail.author}</Text>
             </View>
-            <Text style={styles.time}>{newsDetail.publishTime}</Text>
+            <View style={styles.metaRight}>
+              <CommentCount articleId={Number(id as string)} />
+              <Text style={styles.dot}>·</Text>
+              <Text style={styles.time}>{newsDetail.publishTime}</Text>
+            </View>
           </View>
 
           <View style={styles.tags}>
@@ -62,6 +68,8 @@ export default function NewsDetailScreen() {
           <View style={styles.footer}>
             <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
           </View>
+
+          <CommentSection articleId={Number(id as string)} />
         </View>
       </ScrollView>
     </>
@@ -110,6 +118,11 @@ const styles = StyleSheet.create({
   author: {
     fontSize: 14,
     color: '#666',
+  },
+  metaRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
   },
   time: {
     fontSize: 14,

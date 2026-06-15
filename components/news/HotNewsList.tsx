@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import CommentCount from '@/components/news/CommentCount';
 
 export default function HotNewsList() {
   const news = [
@@ -57,6 +58,7 @@ export default function HotNewsList() {
           <View style={styles.newsContent}>
             <Text style={styles.newsTitle}>{item.title}</Text>
             <Text style={styles.newsSummary}>{item.summary}</Text>
+            <CommentCount articleId={item.id} />
           </View>
         </Pressable>
       ))}

@@ -2,13 +2,10 @@ import { StyleSheet, ScrollView, Pressable, Image } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { router } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
+import { useAuth } from '@/src/contexts/AuthContext';
 
 export default function ProfileScreen() {
-  const userInfo = {
-    avatar: 'https://picsum.photos/100/100',
-    nickname: '用户昵称',
-    description: '这是个人简介',
-  };
+  const { user, isLoggedIn, logout } = useAuth();
 
   const menuItems = [
     { id: 1, title: '我的收藏', icon: 'star', route: '/bookmarks' },
@@ -29,18 +26,36 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView style={styles.container}>
-      <View style={styles.header}>
-        <Image source={{ uri: userInfo.avatar }} style={styles.avatar} />
+      <Pressable
+        style={styles.header}
+        onPress={() => !isLoggedIn && router.push('/login')}
+      >
+        <Image
+          source={{ uri: isLoggedIn ? user!.avatar : 'https://picsum.photos/100/100?grayscale' }}
+          style={styles.avatar}
+        />
         <View style={styles.userInfo}>
-          <Text style={styles.nickname}>{userInfo.nickname}</Text>
-          <Text style={styles.description}>{userInfo.description}</Text>
+          {isLoggedIn ? (
+            <>
+              <Text style={styles.nickname}>{user!.nickname}</Text>
+              <Text style={styles.description}>欢迎回来</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.nickname}>点击登录</Text>
+              <Text style={styles.description}>登录后可发表评论</Text>
+            </>
+          )}
         </View>
-      </View>
+      </Pressable>
 
       <View style={styles.menuContainer}>
         {menuItems.map((item) => (
           <MenuItem key={item.id} title={item.title} icon={item.icon} onPress={() => router.push(item.route as any)} />
         ))}
+        {isLoggedIn && (
+          <MenuItem title="退出登录" icon="sign-out" onPress={logout} />
+        )}
       </View>
     </ScrollView>
   );
