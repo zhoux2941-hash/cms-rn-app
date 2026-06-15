@@ -2,8 +2,10 @@ import { StyleSheet, ScrollView, Pressable, Image } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { router } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
+import { useFavorites } from '@/src/context/FavoritesContext';
 
 export default function ProfileScreen() {
+  const { favoritesCount } = useFavorites();
   const userInfo = {
     avatar: 'https://picsum.photos/100/100',
     nickname: '用户昵称',
@@ -17,13 +19,20 @@ export default function ProfileScreen() {
     { id: 4, title: '系统设置', icon: 'cog', route: '/settings' },
   ];
 
-  const MenuItem = ({ title, icon, onPress }: { title: string; icon: string; onPress: () => void }) => (
+  const MenuItem = ({ title, icon, onPress, badge }: { title: string; icon: string; onPress: () => void; badge?: number }) => (
     <Pressable style={styles.menuItem} onPress={onPress}>
       <View style={styles.menuContent}>
         <FontAwesome name={icon as any} size={20} color="#666" />
         <Text style={styles.menuText}>{title}</Text>
       </View>
-      <FontAwesome name="angle-right" size={20} color="#666" />
+      <View style={styles.menuRight}>
+        {badge !== undefined && badge > 0 ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{badge}</Text>
+          </View>
+        ) : null}
+        <FontAwesome name="angle-right" size={20} color="#666" />
+      </View>
     </Pressable>
   );
 
@@ -39,7 +48,13 @@ export default function ProfileScreen() {
 
       <View style={styles.menuContainer}>
         {menuItems.map((item) => (
-          <MenuItem key={item.id} title={item.title} icon={item.icon} onPress={() => router.push(item.route as any)} />
+          <MenuItem
+            key={item.id}
+            title={item.title}
+            icon={item.icon}
+            onPress={() => router.push(item.route as any)}
+            badge={item.id === 1 ? favoritesCount : undefined}
+          />
         ))}
       </View>
     </ScrollView>
@@ -95,5 +110,25 @@ const styles = StyleSheet.create({
   menuText: {
     fontSize: 16,
     marginLeft: 15,
+  },
+  menuRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+  },
+  badge: {
+    backgroundColor: '#f5a623',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    marginRight: 8,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
 });

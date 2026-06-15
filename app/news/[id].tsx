@@ -2,62 +2,68 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { getNewsById } from '@/src/data/mockNews';
+import FavoriteButton from '@/components/news/FavoriteButton';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
+  const article = getNewsById(Number(id));
 
+  // 兜底：找不到文章时用路由参数显示最小信息
   const newsDetail = {
-    title: title as string,
-    publishTime: '2024-03-10 14:30',
-    author: '张记者',
-    source: '科技日报',
-    readCount: 2341,
-    content: `人工智能技术正在深刻改变着我们的生活方式。最新研究显示，AI在医疗诊断领域取得重大突破，准确率已达到95%以上。
-
-专家表示，这项技术将为偏远地区的医疗资源不足问题提供新的解决方案。通过AI辅助诊断系统，基层医院也能提供高质量的初步诊断服务。
-
-此外，AI技术在教育、交通等领域也展现出巨大潜力。例如：
-• 智能教育系统可以为学生提供个性化学习方案
-• 自动驾驶技术大幅提升道路安全性
-• 智能城市管理提高资源利用效率
-
-未来，随着技术的不断进步，AI将在更多领域发挥重要作用。`,
-    images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
-    tags: ['人工智能', '科技创新', '医疗科技'],
+    title: (article?.title ?? title) as string,
+    publishTime: article?.publishTime ?? '',
+    author: article?.author ?? '',
+    source: article?.source ?? '',
+    readCount: article?.readCount ?? 0,
+    content: article?.content ?? '',
+    images: article?.images ?? [],
+    tags: article?.tags ?? [],
   };
+
+  const articleId = Number(id);
 
   return (
     <>
-      <Stack.Screen options={{ title: title as string }} />
+      <Stack.Screen options={{ title: newsDetail.title }} />
       <ScrollView style={styles.container}>
-        <Image source={newsDetail.images[0]} style={styles.headerImage} />
+        {newsDetail.images[0] && (
+          <Image source={newsDetail.images[0]} style={styles.headerImage} />
+        )}
         <View style={styles.content}>
           <Text style={styles.title}>{newsDetail.title}</Text>
 
           <View style={styles.meta}>
             <View style={styles.metaLeft}>
-              <Text style={styles.source}>{newsDetail.source}</Text>
-              <Text style={styles.dot}>·</Text>
-              <Text style={styles.author}>{newsDetail.author}</Text>
+              {newsDetail.source ? <Text style={styles.source}>{newsDetail.source}</Text> : null}
+              {newsDetail.source && newsDetail.author ? <Text style={styles.dot}>·</Text> : null}
+              {newsDetail.author ? <Text style={styles.author}>{newsDetail.author}</Text> : null}
+              {newsDetail.publishTime ? (
+                <Text style={styles.time}>  {newsDetail.publishTime}</Text>
+              ) : null}
             </View>
-            <Text style={styles.time}>{newsDetail.publishTime}</Text>
+            <FavoriteButton id={articleId} size={24} />
           </View>
 
-          <View style={styles.tags}>
-            {newsDetail.tags.map((tag, index) => (
-              <Text key={index} style={styles.tag}>
-                {tag}
-              </Text>
-            ))}
-          </View>
+          {newsDetail.tags.length > 0 && (
+            <View style={styles.tags}>
+              {newsDetail.tags.map((tag, index) => (
+                <Text key={index} style={styles.tag}>
+                  {tag}
+                </Text>
+              ))}
+            </View>
+          )}
 
-          <Text style={styles.content}>{newsDetail.content}</Text>
+          <Text style={styles.body}>{newsDetail.content}</Text>
 
-          <View style={styles.imageGrid}>
-            {newsDetail.images.slice(1).map((image, index) => (
-              <Image key={index} source={image} style={styles.gridImage} />
-            ))}
-          </View>
+          {newsDetail.images.length > 1 && (
+            <View style={styles.imageGrid}>
+              {newsDetail.images.slice(1).map((image, index) => (
+                <Image key={index} source={image} style={styles.gridImage} />
+              ))}
+            </View>
+          )}
 
           <View style={styles.footer}>
             <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
@@ -77,24 +83,27 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 240,
   },
+  content: {
+    padding: 16,
+    backgroundColor: '#fff',
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
     lineHeight: 32,
-    paddingHorizontal: 5,
   },
   meta: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 20,
-    paddingHorizontal: 5,
     backgroundColor: 'transparent',
   },
   metaLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
     backgroundColor: 'transparent',
   },
   source: {
@@ -131,17 +140,15 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginBottom: 8,
   },
-  content: {
+  body: {
     fontSize: 16,
     lineHeight: 26,
     color: '#333',
     marginBottom: 20,
-    paddingHorizontal: 5,
   },
   imageGrid: {
     flexDirection: 'row',
     marginBottom: 25,
-    paddingHorizontal: 5,
     backgroundColor: 'transparent',
   },
   gridImage: {
