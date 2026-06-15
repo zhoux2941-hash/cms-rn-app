@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p D:/L1/my-worktrees/repo-74/opus-bench-repo-74-opus-20260615-144858/src/types)",
+      "Bash(mkdir -p D:/L1/my-worktrees/repo-74/opus-bench-repo-74-opus-20260615-144858/components/notifications)",
+      "Bash(npx tsc:*)"
+    ]
+  }
+}
