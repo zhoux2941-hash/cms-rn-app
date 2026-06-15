@@ -1,11 +1,12 @@
 import React from 'react';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
+import { Link, Tabs, router } from 'expo-router';
 import { Pressable } from 'react-native';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+import SearchBar from '@/components/news/SearchBar';
 
 // You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
 function TabBarIcon(props: { name: React.ComponentProps<typeof FontAwesome>['name']; color: string }) {
@@ -36,6 +37,8 @@ export default function TabLayout() {
         options={{
           title: '新闻',
           tabBarIcon: ({ color }) => <TabBarIcon name="newspaper-o" color={color} />,
+          headerTitleAlign: 'left',
+          headerTitle: () => <SearchBar onPress={() => router.push('/search')} />,
           headerRight: () => (
             <Link href="/modal" asChild>
               <Pressable>

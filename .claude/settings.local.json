@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm ci:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(echo \"--- tsc exit: $PIPESTATUS[0] ---\")",
+      "Bash(npx jest:*)",
+      "Bash(echo \"--- jest exit: $PIPESTATUS[0] ---\")"
+    ]
+  }
+}
