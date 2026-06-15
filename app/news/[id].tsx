@@ -1,7 +1,10 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import type { ArticleImage } from '@/src/types/article';
+import { ImageGalleryProvider, useImageGallery } from '@/src/contexts/ImageGalleryContext';
+import ImageGallery from '@/components/news/ImageGallery';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
@@ -22,49 +25,80 @@ export default function NewsDetailScreen() {
 • 智能城市管理提高资源利用效率
 
 未来，随着技术的不断进步，AI将在更多领域发挥重要作用。`,
-    images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
+    images: [
+      { url: 'https://picsum.photos/800/400?random=1' },
+      { url: 'https://picsum.photos/800/400?random=2' },
+      { url: 'https://picsum.photos/800/400?random=3' },
+    ] as ArticleImage[],
     tags: ['人工智能', '科技创新', '医疗科技'],
   };
 
   return (
-    <>
+    <ImageGalleryProvider images={newsDetail.images}>
       <Stack.Screen options={{ title: title as string }} />
-      <ScrollView style={styles.container}>
-        <Image source={newsDetail.images[0]} style={styles.headerImage} />
-        <View style={styles.content}>
-          <Text style={styles.title}>{newsDetail.title}</Text>
+      <DetailContent detail={newsDetail} />
+      <ImageGallery />
+    </ImageGalleryProvider>
+  );
+}
 
-          <View style={styles.meta}>
-            <View style={styles.metaLeft}>
-              <Text style={styles.source}>{newsDetail.source}</Text>
-              <Text style={styles.dot}>·</Text>
-              <Text style={styles.author}>{newsDetail.author}</Text>
-            </View>
-            <Text style={styles.time}>{newsDetail.publishTime}</Text>
+function DetailContent({
+  detail,
+}: {
+  detail: {
+    title: string;
+    publishTime: string;
+    author: string;
+    source: string;
+    readCount: number;
+    content: string;
+    images: ArticleImage[];
+    tags: string[];
+  };
+}) {
+  const { openGallery } = useImageGallery();
+
+  return (
+    <ScrollView style={styles.container}>
+      <Pressable onPress={() => openGallery(0)}>
+        <Image source={detail.images[0].url} style={styles.headerImage} />
+      </Pressable>
+
+      <View style={styles.content}>
+        <Text style={styles.title}>{detail.title}</Text>
+
+        <View style={styles.meta}>
+          <View style={styles.metaLeft}>
+            <Text style={styles.source}>{detail.source}</Text>
+            <Text style={styles.dot}>·</Text>
+            <Text style={styles.author}>{detail.author}</Text>
           </View>
-
-          <View style={styles.tags}>
-            {newsDetail.tags.map((tag, index) => (
-              <Text key={index} style={styles.tag}>
-                {tag}
-              </Text>
-            ))}
-          </View>
-
-          <Text style={styles.content}>{newsDetail.content}</Text>
-
-          <View style={styles.imageGrid}>
-            {newsDetail.images.slice(1).map((image, index) => (
-              <Image key={index} source={image} style={styles.gridImage} />
-            ))}
-          </View>
-
-          <View style={styles.footer}>
-            <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
-          </View>
+          <Text style={styles.time}>{detail.publishTime}</Text>
         </View>
-      </ScrollView>
-    </>
+
+        <View style={styles.tags}>
+          {detail.tags.map((tag, index) => (
+            <Text key={index} style={styles.tag}>
+              {tag}
+            </Text>
+          ))}
+        </View>
+
+        <Text style={styles.bodyText}>{detail.content}</Text>
+
+        <View style={styles.imageGrid}>
+          {detail.images.slice(1).map((image, index) => (
+            <Pressable key={index} onPress={() => openGallery(index + 1)}>
+              <Image source={image.url} style={styles.gridImage} />
+            </Pressable>
+          ))}
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={styles.readCount}>阅读 {detail.readCount}</Text>
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -132,11 +166,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   content: {
+    padding: 16,
+    backgroundColor: '#fff',
+  },
+  bodyText: {
     fontSize: 16,
     lineHeight: 26,
     color: '#333',
     marginBottom: 20,
-    paddingHorizontal: 5,
   },
   imageGrid: {
     flexDirection: 'row',

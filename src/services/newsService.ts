@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL, API_ENDPOINTS } from './config';
+import type { ArticleImage } from '@/src/types/article';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -10,7 +11,7 @@ export interface NewsItem {
   id: number;
   title: string;
   summary: string;
-  image: string;
+  image: ArticleImage;
 }
 
 export interface NewsDetail {
@@ -20,7 +21,7 @@ export interface NewsDetail {
   publishTime: string;
   author: string;
   source: string;
-  images: string[];
+  images: ArticleImage[];
   tags: string[];
   readCount: number;
 }

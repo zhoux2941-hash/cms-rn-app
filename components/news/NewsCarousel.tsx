@@ -1,14 +1,15 @@
 import { View, StyleSheet, Dimensions } from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
 import { Image } from 'expo-image';
+import type { ArticleImage } from '@/src/types/article';
 
 const { width: screenWidth } = Dimensions.get('window');
 
 export default function NewsCarousel() {
-  const carouselItems = [
-    { id: 1, image: 'https://picsum.photos/800/400' },
-    { id: 2, image: 'https://picsum.photos/800/400' },
-    { id: 3, image: 'https://picsum.photos/800/400' },
+  const carouselItems: ArticleImage[] = [
+    { url: 'https://picsum.photos/800/400' },
+    { url: 'https://picsum.photos/800/400' },
+    { url: 'https://picsum.photos/800/400' },
   ];
 
   return (
@@ -22,7 +23,7 @@ export default function NewsCarousel() {
         scrollAnimationDuration={1000}
         renderItem={({ item }) => (
           <Image
-            source={item.image}
+            source={item.url}
             style={styles.carouselImage}
             contentFit="cover"
           />
