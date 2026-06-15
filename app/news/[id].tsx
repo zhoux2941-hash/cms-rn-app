@@ -1,66 +1,72 @@
-import { ScrollView, StyleSheet } from 'react-native';
-import { useLocalSearchParams, Stack } from 'expo-router';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
+import { useLocalSearchParams, Stack, router } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { getNewsById } from '@/src/mock/news';
+import type { NewsDetailData } from '@/src/types';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
 
-  const newsDetail = {
+  // 从统一 mock 获取详情，找不到则用 fallback
+  const detail: NewsDetailData = getNewsById(Number(id)) ?? {
+    id: Number(id),
     title: title as string,
+    summary: '',
+    image: 'https://picsum.photos/800/400?random=1',
     publishTime: '2024-03-10 14:30',
-    author: '张记者',
+    author: { id: 'a1', name: '张记者', avatar: 'https://picsum.photos/200/200?random=101' },
     source: '科技日报',
     readCount: 2341,
-    content: `人工智能技术正在深刻改变着我们的生活方式。最新研究显示，AI在医疗诊断领域取得重大突破，准确率已达到95%以上。
-
-专家表示，这项技术将为偏远地区的医疗资源不足问题提供新的解决方案。通过AI辅助诊断系统，基层医院也能提供高质量的初步诊断服务。
-
-此外，AI技术在教育、交通等领域也展现出巨大潜力。例如：
-• 智能教育系统可以为学生提供个性化学习方案
-• 自动驾驶技术大幅提升道路安全性
-• 智能城市管理提高资源利用效率
-
-未来，随着技术的不断进步，AI将在更多领域发挥重要作用。`,
-    images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
-    tags: ['人工智能', '科技创新', '医疗科技'],
+    content: '暂无内容',
+    images: ['https://picsum.photos/800/400?random=1'],
+    tags: [],
   };
 
   return (
     <>
-      <Stack.Screen options={{ title: title as string }} />
+      <Stack.Screen options={{ title: detail.title }} />
       <ScrollView style={styles.container}>
-        <Image source={newsDetail.images[0]} style={styles.headerImage} />
+        <Image source={detail.images[0]} style={styles.headerImage} />
         <View style={styles.content}>
-          <Text style={styles.title}>{newsDetail.title}</Text>
+          <Text style={styles.title}>{detail.title}</Text>
 
           <View style={styles.meta}>
-            <View style={styles.metaLeft}>
-              <Text style={styles.source}>{newsDetail.source}</Text>
+            <Pressable
+              style={styles.authorRow}
+              onPress={() =>
+                router.push({
+                  pathname: '/author/[id]',
+                  params: { id: detail.author.id },
+                })
+              }
+            >
+              <Image source={detail.author.avatar} style={styles.authorAvatar} />
+              <Text style={styles.source}>{detail.source}</Text>
               <Text style={styles.dot}>·</Text>
-              <Text style={styles.author}>{newsDetail.author}</Text>
-            </View>
-            <Text style={styles.time}>{newsDetail.publishTime}</Text>
+              <Text style={styles.authorName}>{detail.author.name}</Text>
+            </Pressable>
+            <Text style={styles.time}>{detail.publishTime}</Text>
           </View>
 
           <View style={styles.tags}>
-            {newsDetail.tags.map((tag, index) => (
+            {detail.tags.map((tag, index) => (
               <Text key={index} style={styles.tag}>
                 {tag}
               </Text>
             ))}
           </View>
 
-          <Text style={styles.content}>{newsDetail.content}</Text>
+          <Text style={styles.bodyText}>{detail.content}</Text>
 
           <View style={styles.imageGrid}>
-            {newsDetail.images.slice(1).map((image, index) => (
+            {detail.images.slice(1).map((image, index) => (
               <Image key={index} source={image} style={styles.gridImage} />
             ))}
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
+            <Text style={styles.readCount}>阅读 {detail.readCount}</Text>
           </View>
         </View>
       </ScrollView>
@@ -77,6 +83,9 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 240,
   },
+  content: {
+    padding: 15,
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -92,10 +101,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     backgroundColor: 'transparent',
   },
-  metaLeft: {
+  authorRow: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'transparent',
+  },
+  authorAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    marginRight: 8,
   },
   source: {
     fontSize: 14,
@@ -107,9 +122,9 @@ const styles = StyleSheet.create({
     color: '#666',
     marginHorizontal: 5,
   },
-  author: {
+  authorName: {
     fontSize: 14,
-    color: '#666',
+    color: '#0066cc',
   },
   time: {
     fontSize: 14,
@@ -131,7 +146,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginBottom: 8,
   },
-  content: {
+  bodyText: {
     fontSize: 16,
     lineHeight: 26,
     color: '#333',

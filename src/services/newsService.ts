@@ -1,29 +1,13 @@
 import axios from 'axios';
 import { API_BASE_URL, API_ENDPOINTS } from './config';
 
+// Re-export 统一类型定义，保持向后兼容
+export type { NewsListItem as NewsItem, NewsDetailData as NewsDetail } from '@/src/types';
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
 });
-
-export interface NewsItem {
-  id: number;
-  title: string;
-  summary: string;
-  image: string;
-}
-
-export interface NewsDetail {
-  id: number;
-  title: string;
-  content: string;
-  publishTime: string;
-  author: string;
-  source: string;
-  images: string[];
-  tags: string[];
-  readCount: number;
-}
 
 export const newsService = {
   // 获取新闻列表
