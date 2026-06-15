@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import FavoriteButton from '@/components/news/FavoriteButton';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -82,6 +83,8 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
           params: {
             id: item.id,
             title: item.title,
+            summary: item.summary,
+            image: item.image,
           },
         })
       }
@@ -91,6 +94,7 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
         <Text style={styles.newsTitle}>{item.title}</Text>
         <Text style={styles.newsSummary}>{item.summary}</Text>
       </View>
+      <FavoriteButton item={item} />
     </Pressable>
   );
 

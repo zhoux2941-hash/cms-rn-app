@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import FavoriteButton from '@/components/news/FavoriteButton';
 
 export default function HotNewsList() {
   const news = [
@@ -49,6 +50,8 @@ export default function HotNewsList() {
               params: {
                 id: item.id,
                 title: item.title,
+                summary: item.summary,
+                image: item.image,
               },
             })
           }
@@ -58,6 +61,7 @@ export default function HotNewsList() {
             <Text style={styles.newsTitle}>{item.title}</Text>
             <Text style={styles.newsSummary}>{item.summary}</Text>
           </View>
+          <FavoriteButton item={item} />
         </Pressable>
       ))}
     </View>

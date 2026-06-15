@@ -2,9 +2,19 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import FavoriteButton from '@/components/news/FavoriteButton';
+import type { FavoriteItem } from '@/src/store/favoritesStore';
 
 export default function NewsDetailScreen() {
-  const { id, title } = useLocalSearchParams();
+  const { id, title, summary, image } = useLocalSearchParams();
+
+  // 统一字段契约：用列表传来的四字段构造收藏项，详情页与列表收藏同一条记录。
+  const favoriteItem: FavoriteItem = {
+    id: Number(id),
+    title: String(title ?? ''),
+    summary: String(summary ?? ''),
+    image: String(image ?? ''),
+  };
 
   const newsDetail = {
     title: title as string,
@@ -28,7 +38,12 @@ export default function NewsDetailScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: title as string }} />
+      <Stack.Screen
+        options={{
+          title: title as string,
+          headerRight: () => <FavoriteButton item={favoriteItem} />,
+        }}
+      />
       <ScrollView style={styles.container}>
         <Image source={newsDetail.images[0]} style={styles.headerImage} />
         <View style={styles.content}>
