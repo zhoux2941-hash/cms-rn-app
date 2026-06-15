@@ -2,11 +2,14 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import RelatedNews from '@/components/news/RelatedNews';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
 
   const newsDetail = {
+    id: Number(id),
+    categoryId: 1,
     title: title as string,
     publishTime: '2024-03-10 14:30',
     author: '张记者',
@@ -63,6 +66,12 @@ export default function NewsDetailScreen() {
             <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
           </View>
         </View>
+
+        <RelatedNews
+          currentId={newsDetail.id}
+          tags={newsDetail.tags}
+          categoryId={newsDetail.categoryId}
+        />
       </ScrollView>
     </>
   );
