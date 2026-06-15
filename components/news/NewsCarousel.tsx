@@ -4,13 +4,16 @@ import { Image } from 'expo-image';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-export default function NewsCarousel() {
-  const carouselItems = [
-    { id: 1, image: 'https://picsum.photos/800/400' },
-    { id: 2, image: 'https://picsum.photos/800/400' },
-    { id: 3, image: 'https://picsum.photos/800/400' },
-  ];
+interface CarouselItem {
+  id: number;
+  image: string;
+}
 
+interface NewsCarouselProps {
+  items: CarouselItem[];
+}
+
+export default function NewsCarousel({ items }: NewsCarouselProps) {
   return (
     <View style={styles.container}>
       <Carousel
@@ -18,7 +21,7 @@ export default function NewsCarousel() {
         width={screenWidth}
         height={200}
         autoPlay={true}
-        data={carouselItems}
+        data={items}
         scrollAnimationDuration={1000}
         renderItem={({ item }) => (
           <Image

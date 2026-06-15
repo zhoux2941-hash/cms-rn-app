@@ -1,30 +1,28 @@
-import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
+import { Text } from '@/components/Themed';
+import { Category } from '@/src/types/news';
 
-export default function NewsCategories() {
-  const categories = [
-    { id: 1, name: '推荐' },
-    { id: 2, name: '科技' },
-    { id: 3, name: '体育' },
-    { id: 4, name: '财经' },
-    { id: 5, name: '娱乐' },
-  ];
+interface NewsCategoriesProps {
+  categories: Category[];
+}
 
+export default function NewsCategories({ categories }: NewsCategoriesProps) {
   return (
-    <ScrollView 
-      horizontal 
+    <ScrollView
+      horizontal
       showsHorizontalScrollIndicator={false}
       style={styles.container}
     >
       {categories.map(category => (
-        <Pressable 
+        <Pressable
           key={category.id}
           onPress={() => router.push({
             pathname: '/category/[id]',
-            params: { 
+            params: {
               id: category.id,
-              name: category.name 
-            }
+              name: category.name,
+            },
           })}
         >
           <Text style={styles.categoryItem}>{category.name}</Text>
