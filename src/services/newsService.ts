@@ -6,23 +6,34 @@ const api = axios.create({
   timeout: 10000,
 });
 
-export interface NewsItem {
+export interface NewsArticle {
   id: number;
   title: string;
-  summary: string;
   image: string;
+  summary: string;
+  categoryId?: number;
+  tags?: string[];
+  content?: string;
+  publishTime?: string;
+  author?: string;
+  source?: string;
+  images?: string[];
+  readCount?: number;
 }
 
-export interface NewsDetail {
-  id: number;
-  title: string;
-  content: string;
-  publishTime: string;
-  author: string;
-  source: string;
-  images: string[];
-  tags: string[];
-  readCount: number;
+const ARTICLE_DEFAULTS: Omit<Required<NewsArticle>, 'id' | 'title' | 'image' | 'summary'> = {
+  categoryId: 0,
+  tags: [],
+  content: '',
+  publishTime: '',
+  author: '',
+  source: '',
+  images: [],
+  readCount: 0,
+};
+
+export function normalizeArticle(raw: NewsArticle): Required<NewsArticle> {
+  return { ...ARTICLE_DEFAULTS, ...raw } as Required<NewsArticle>;
 }
 
 export const newsService = {
