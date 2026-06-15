@@ -1,12 +1,14 @@
 import { StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { useState, useCallback } from 'react';
 import { View } from '@/components/Themed';
+import { useThemeColors } from '@/components/Themed';
 import NewsCarousel from '@/components/news/NewsCarousel';
 import NewsCategories from '@/components/news/NewsCategories';
 import HotNewsList from '@/components/news/HotNewsList';
 
 export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
+  const colors = useThemeColors();
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -17,8 +19,8 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <ScrollView 
-      style={styles.container} 
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.screenBackground }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <NewsCarousel />
@@ -31,6 +33,5 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
 });

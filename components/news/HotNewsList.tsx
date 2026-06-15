@@ -1,8 +1,11 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { useThemeColors } from '@/components/Themed';
 
 export default function HotNewsList() {
+  const colors = useThemeColors();
+
   const news = [
     {
       id: 1,
@@ -37,8 +40,8 @@ export default function HotNewsList() {
   ];
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.sectionTitle}>热门新闻</Text>
+    <View style={[styles.container, { backgroundColor: colors.card }]}>
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>热门新闻</Text>
       {news.map((item) => (
         <Pressable
           key={item.id}
@@ -55,8 +58,8 @@ export default function HotNewsList() {
         >
           <Image source={item.image} style={styles.newsImage} />
           <View style={styles.newsContent}>
-            <Text style={styles.newsTitle}>{item.title}</Text>
-            <Text style={styles.newsSummary}>{item.summary}</Text>
+            <Text style={[styles.newsTitle, { color: colors.text }]}>{item.title}</Text>
+            <Text style={[styles.newsSummary, { color: colors.secondaryText }]}>{item.summary}</Text>
           </View>
         </Pressable>
       ))}
@@ -66,7 +69,6 @@ export default function HotNewsList() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     padding: 15,
   },
   sectionTitle: {
@@ -93,7 +95,6 @@ const styles = StyleSheet.create({
   },
   newsSummary: {
     fontSize: 14,
-    color: '#666',
     marginTop: 5,
   },
 });

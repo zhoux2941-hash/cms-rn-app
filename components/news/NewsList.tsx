@@ -2,10 +2,11 @@ import { View, FlatList, StyleSheet, RefreshControl, Pressable } from 'react-nat
 import { useState, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { Text } from '@/components/Themed';
+import { Text, useThemeColors } from '@/components/Themed';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
+  const colors = useThemeColors();
   const [news] = useState([
     {
       id: 1,
@@ -39,34 +40,6 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
     },
   ]);
 
-  /*
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const fetchNews = async () => {
-    try {
-      setLoading(true);
-      const data = await newsService.getNewsList(categoryId);
-      setNews(data.items);
-    } catch (error) {
-      console.error('获取新闻列表失败:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await fetchNews();
-    setRefreshing(false);
-  }, [categoryId]);
-
-  useEffect(() => {
-    fetchNews();
-  }, [categoryId]);
-  */
-
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     // TODO: 刷新数据
@@ -75,7 +48,7 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
 
   const renderItem = ({ item }: { item: { id: number; title: string; summary: string; image: string } }) => (
     <Pressable
-      style={styles.newsItem}
+      style={[styles.newsItem, { backgroundColor: colors.card }]}
       onPress={() =>
         router.push({
           pathname: '/news/[id]',
@@ -89,7 +62,7 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
       <Image source={item.image} style={styles.newsImage} />
       <View style={styles.newsContent}>
         <Text style={styles.newsTitle}>{item.title}</Text>
-        <Text style={styles.newsSummary}>{item.summary}</Text>
+        <Text style={[styles.newsSummary, { color: colors.secondaryText }]}>{item.summary}</Text>
       </View>
     </Pressable>
   );
@@ -100,7 +73,7 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
       renderItem={renderItem}
       keyExtractor={(item) => item.id.toString()}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.screenBackground }]}
     />
   );
 }
@@ -108,12 +81,10 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
   newsItem: {
     flexDirection: 'row',
     padding: 15,
-    backgroundColor: '#fff',
     marginBottom: 1,
   },
   newsImage: {
@@ -133,6 +104,5 @@ const styles = StyleSheet.create({
   },
   newsSummary: {
     fontSize: 14,
-    color: '#666',
   },
 });

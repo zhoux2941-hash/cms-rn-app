@@ -1,7 +1,10 @@
 import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
+import { useThemeColors } from '@/components/Themed';
 
 export default function NewsCategories() {
+  const colors = useThemeColors();
+
   const categories = [
     { id: 1, name: '推荐' },
     { id: 2, name: '科技' },
@@ -11,23 +14,23 @@ export default function NewsCategories() {
   ];
 
   return (
-    <ScrollView 
-      horizontal 
+    <ScrollView
+      horizontal
       showsHorizontalScrollIndicator={false}
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.card }]}
     >
       {categories.map(category => (
-        <Pressable 
+        <Pressable
           key={category.id}
           onPress={() => router.push({
             pathname: '/category/[id]',
-            params: { 
+            params: {
               id: category.id,
-              name: category.name 
+              name: category.name
             }
           })}
         >
-          <Text style={styles.categoryItem}>{category.name}</Text>
+          <Text style={[styles.categoryItem, { backgroundColor: colors.pill, color: colors.text }]}>{category.name}</Text>
         </Pressable>
       ))}
     </ScrollView>
@@ -36,7 +39,6 @@ export default function NewsCategories() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     paddingVertical: 10,
   },
   categoryItem: {
@@ -44,7 +46,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     marginHorizontal: 5,
     borderRadius: 15,
-    backgroundColor: '#f0f0f0',
     overflow: 'hidden',
   },
 });
