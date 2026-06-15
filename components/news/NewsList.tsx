@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import ReadLaterButton from './ReadLaterButton';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -91,6 +92,19 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
         <Text style={styles.newsTitle}>{item.title}</Text>
         <Text style={styles.newsSummary}>{item.summary}</Text>
       </View>
+      <Pressable
+        onPress={(e) => {
+          e.stopPropagation();
+        }}
+      >
+        <ReadLaterButton
+          newsId={item.id}
+          title={item.title}
+          summary={item.summary}
+          image={item.image}
+          size="small"
+        />
+      </Pressable>
     </Pressable>
   );
 
@@ -115,6 +129,7 @@ const styles = StyleSheet.create({
     padding: 15,
     backgroundColor: '#fff',
     marginBottom: 1,
+    alignItems: 'center',
   },
   newsImage: {
     width: 100,

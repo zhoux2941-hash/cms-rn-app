@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import ReadLaterButton from './ReadLaterButton';
 
 export default function HotNewsList() {
   const news = [
@@ -58,6 +59,19 @@ export default function HotNewsList() {
             <Text style={styles.newsTitle}>{item.title}</Text>
             <Text style={styles.newsSummary}>{item.summary}</Text>
           </View>
+          <Pressable
+            onPress={(e) => {
+              e.stopPropagation();
+            }}
+          >
+            <ReadLaterButton
+              newsId={item.id}
+              title={item.title}
+              summary={item.summary}
+              image={item.image}
+              size="small"
+            />
+          </Pressable>
         </Pressable>
       ))}
     </View>
@@ -77,6 +91,7 @@ const styles = StyleSheet.create({
   newsItem: {
     flexDirection: 'row',
     marginBottom: 15,
+    alignItems: 'center',
   },
   newsImage: {
     width: 100,

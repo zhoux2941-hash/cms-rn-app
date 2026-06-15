@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find . -name *.sql -o -name *.prisma -o -name *.schema -o -name migration* -o -name *.entity.* -o -name *.model.*)",
+      "Bash(npx expo:*)",
+      "Bash(npm install:*)",
+      "Bash(cd:*)",
+      "Bash(npx jest:*)"
+    ]
+  }
+}

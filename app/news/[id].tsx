@@ -2,9 +2,21 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { useEffect } from 'react';
+import { useReadLater } from '@/src/context/ReadLaterContext';
+import ReadLaterButton from '@/components/news/ReadLaterButton';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
+  const { isInList, getStatus, markRead } = useReadLater();
+
+  const numericId = Number(id);
+
+  useEffect(() => {
+    if (isInList(numericId) && getStatus(numericId) === 'unread') {
+      markRead(numericId);
+    }
+  }, [numericId]);
 
   const newsDetail = {
     title: title as string,
@@ -49,6 +61,17 @@ export default function NewsDetailScreen() {
                 {tag}
               </Text>
             ))}
+          </View>
+
+          <View style={styles.actionBar}>
+            <ReadLaterButton
+              newsId={numericId}
+              title={newsDetail.title}
+              summary={newsDetail.content.slice(0, 50)}
+              image={newsDetail.images[0]}
+              size="large"
+              showLabel
+            />
           </View>
 
           <Text style={styles.content}>{newsDetail.content}</Text>
@@ -118,7 +141,19 @@ const styles = StyleSheet.create({
   tags: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginBottom: 20,
+    marginBottom: 12,
+    backgroundColor: 'transparent',
+  },
+  actionBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 5,
+    marginBottom: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
     backgroundColor: 'transparent',
   },
   tag: {
