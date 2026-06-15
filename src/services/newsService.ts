@@ -34,6 +34,12 @@ export const newsService = {
     return data;
   },
 
+  // 获取热门榜单（独立接口，条目复用 NewsItem 类型）
+  getHotNews: async () => {
+    const { data } = await api.get(API_ENDPOINTS.HOT_NEWS);
+    return data;
+  },
+
   // 获取新闻详情
   getNewsDetail: async (id: number) => {
     const { data } = await api.get(`${API_ENDPOINTS.NEWS_DETAIL}/${id}`);

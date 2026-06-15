@@ -1,9 +1,9 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { router } from 'expo-router';
-import { Image } from 'expo-image';
+import { View, Text, StyleSheet } from 'react-native';
+import NewsCard from '@/components/news/NewsCard';
+import { NewsItem } from '@/src/services/newsService';
 
 export default function HotNewsList() {
-  const news = [
+  const news: NewsItem[] = [
     {
       id: 1,
       title: '科技创新引领未来：AI技术突破性进展',
@@ -36,29 +36,29 @@ export default function HotNewsList() {
     },
   ];
 
+  /*
+  // 热门区走独立接口：getHotNews 返回的条目同样是 NewsItem[]，与分类列表共用同一份类型。
+  const [news, setNews] = useState<NewsItem[]>([]);
+
+  const fetchHotNews = async () => {
+    try {
+      const data = await newsService.getHotNews();
+      setNews(data.items);
+    } catch (error) {
+      console.error('获取热门榜单失败:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchHotNews();
+  }, []);
+  */
+
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>热门新闻</Text>
       {news.map((item) => (
-        <Pressable
-          key={item.id}
-          style={styles.newsItem}
-          onPress={() =>
-            router.push({
-              pathname: '/news/[id]',
-              params: {
-                id: item.id,
-                title: item.title,
-              },
-            })
-          }
-        >
-          <Image source={item.image} style={styles.newsImage} />
-          <View style={styles.newsContent}>
-            <Text style={styles.newsTitle}>{item.title}</Text>
-            <Text style={styles.newsSummary}>{item.summary}</Text>
-          </View>
-        </Pressable>
+        <NewsCard key={item.id} item={item} />
       ))}
     </View>
   );
@@ -67,33 +67,12 @@ export default function HotNewsList() {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: '#fff',
-    padding: 15,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  newsItem: {
-    flexDirection: 'row',
-    marginBottom: 15,
-  },
-  newsImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 8,
-  },
-  newsContent: {
-    flex: 1,
-    marginLeft: 10,
-  },
-  newsTitle: {
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  newsSummary: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 5,
+    paddingHorizontal: 15,
+    paddingTop: 15,
+    paddingBottom: 10,
   },
 });
