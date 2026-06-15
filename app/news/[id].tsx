@@ -1,10 +1,16 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { FontAwesome } from '@expo/vector-icons';
+import { useEffect } from 'react';
+import { useReadLater } from '@/src/readLater';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
+  const numericId = Number(id);
+  const { getStatus, addItem, removeItem, markRead } = useReadLater();
+  const status = getStatus(numericId);
 
   const newsDetail = {
     title: title as string,
@@ -24,6 +30,28 @@ export default function NewsDetailScreen() {
 未来，随着技术的不断进步，AI将在更多领域发挥重要作用。`,
     images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
     tags: ['人工智能', '科技创新', '医疗科技'],
+    summary: '最新研究显示，人工智能技术在医疗诊断领域取得重大突破...',
+    image: 'https://picsum.photos/200/200?random=1',
+  };
+
+  // Auto-mark as read when viewing an item that's in the list as unread
+  useEffect(() => {
+    if (status === 'unread') {
+      markRead(numericId);
+    }
+  }, [numericId, status, markRead]);
+
+  const handleToggleReadLater = () => {
+    if (status === 'none') {
+      addItem({
+        id: numericId,
+        title: newsDetail.title,
+        summary: newsDetail.summary,
+        image: newsDetail.image,
+      });
+    } else {
+      removeItem(numericId);
+    }
   };
 
   return (
@@ -51,7 +79,7 @@ export default function NewsDetailScreen() {
             ))}
           </View>
 
-          <Text style={styles.content}>{newsDetail.content}</Text>
+          <Text style={styles.articleText}>{newsDetail.content}</Text>
 
           <View style={styles.imageGrid}>
             {newsDetail.images.slice(1).map((image, index) => (
@@ -62,6 +90,17 @@ export default function NewsDetailScreen() {
           <View style={styles.footer}>
             <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
           </View>
+
+          <Pressable style={styles.readLaterButton} onPress={handleToggleReadLater}>
+            <FontAwesome
+              name={status === 'none' ? 'clock-o' : 'check-circle'}
+              size={18}
+              color={status === 'none' ? '#666' : '#0066cc'}
+            />
+            <Text style={[styles.readLaterText, status !== 'none' && styles.readLaterTextActive]}>
+              {status === 'none' ? '稍后阅读' : status === 'unread' ? '已加入待读' : '已读·点击移除'}
+            </Text>
+          </Pressable>
         </View>
       </ScrollView>
     </>
@@ -138,6 +177,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingHorizontal: 5,
   },
+  articleText: {
+    fontSize: 16,
+    lineHeight: 26,
+    color: '#333',
+    marginBottom: 20,
+    paddingHorizontal: 5,
+  },
   imageGrid: {
     flexDirection: 'row',
     marginBottom: 25,
@@ -160,5 +206,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#999',
     textAlign: 'center',
+  },
+  readLaterButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    marginTop: 15,
+    marginBottom: 30,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 8,
+  },
+  readLaterText: {
+    fontSize: 14,
+    color: '#666',
+    marginLeft: 8,
+  },
+  readLaterTextActive: {
+    color: '#0066cc',
   },
 });

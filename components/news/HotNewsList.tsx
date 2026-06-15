@@ -1,8 +1,12 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { FontAwesome } from '@expo/vector-icons';
+import { useReadLater } from '@/src/readLater';
 
 export default function HotNewsList() {
+  const { getStatus, addItem, removeItem } = useReadLater();
+
   const news = [
     {
       id: 1,
@@ -36,30 +40,46 @@ export default function HotNewsList() {
     },
   ];
 
+  const handleToggle = (item: (typeof news)[number]) => {
+    const status = getStatus(item.id);
+    if (status === 'none') {
+      addItem(item);
+    } else {
+      removeItem(item.id);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>热门新闻</Text>
-      {news.map((item) => (
-        <Pressable
-          key={item.id}
-          style={styles.newsItem}
-          onPress={() =>
-            router.push({
-              pathname: '/news/[id]',
-              params: {
-                id: item.id,
-                title: item.title,
-              },
-            })
-          }
-        >
-          <Image source={item.image} style={styles.newsImage} />
-          <View style={styles.newsContent}>
-            <Text style={styles.newsTitle}>{item.title}</Text>
-            <Text style={styles.newsSummary}>{item.summary}</Text>
-          </View>
-        </Pressable>
-      ))}
+      {news.map((item) => {
+        const status = getStatus(item.id);
+        return (
+          <Pressable
+            key={item.id}
+            style={styles.newsItem}
+            onPress={() =>
+              router.push({
+                pathname: '/news/[id]',
+                params: { id: item.id, title: item.title },
+              })
+            }
+          >
+            <Image source={item.image} style={styles.newsImage} />
+            <View style={styles.newsContent}>
+              <Text style={styles.newsTitle}>{item.title}</Text>
+              <Text style={styles.newsSummary}>{item.summary}</Text>
+            </View>
+            <Pressable style={styles.readLaterIcon} onPress={() => handleToggle(item)} hitSlop={8}>
+              <FontAwesome
+                name={status === 'none' ? 'clock-o' : status === 'unread' ? 'clock-o' : 'check-circle'}
+                size={18}
+                color={status === 'none' ? '#ccc' : '#0066cc'}
+              />
+            </Pressable>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -77,6 +97,7 @@ const styles = StyleSheet.create({
   newsItem: {
     flexDirection: 'row',
     marginBottom: 15,
+    alignItems: 'center',
   },
   newsImage: {
     width: 100,
@@ -95,5 +116,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
     marginTop: 5,
+  },
+  readLaterIcon: {
+    padding: 8,
   },
 });

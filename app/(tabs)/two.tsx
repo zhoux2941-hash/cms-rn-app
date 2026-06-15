@@ -12,6 +12,7 @@ export default function ProfileScreen() {
 
   const menuItems = [
     { id: 1, title: '我的收藏', icon: 'star', route: '/bookmarks' },
+    { id: 5, title: '稍后阅读', icon: 'clock-o', route: '/read-later' },
     { id: 2, title: '阅读历史', icon: 'history', route: '/history' },
     { id: 3, title: '消息通知', icon: 'bell', route: '/notifications' },
     { id: 4, title: '系统设置', icon: 'cog', route: '/settings' },

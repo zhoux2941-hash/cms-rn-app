@@ -3,9 +3,12 @@ import { useState, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import { FontAwesome } from '@expo/vector-icons';
+import { useReadLater } from '@/src/readLater';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
+  const { getStatus, addItem, removeItem } = useReadLater();
   const [news] = useState([
     {
       id: 1,
@@ -39,60 +42,48 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
     },
   ]);
 
-  /*
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const fetchNews = async () => {
-    try {
-      setLoading(true);
-      const data = await newsService.getNewsList(categoryId);
-      setNews(data.items);
-    } catch (error) {
-      console.error('获取新闻列表失败:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await fetchNews();
-    setRefreshing(false);
-  }, [categoryId]);
-
-  useEffect(() => {
-    fetchNews();
-  }, [categoryId]);
-  */
-
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     // TODO: 刷新数据
     setTimeout(() => setRefreshing(false), 2000);
   }, []);
 
-  const renderItem = ({ item }: { item: { id: number; title: string; summary: string; image: string } }) => (
-    <Pressable
-      style={styles.newsItem}
-      onPress={() =>
-        router.push({
-          pathname: '/news/[id]',
-          params: {
-            id: item.id,
-            title: item.title,
-          },
-        })
-      }
-    >
-      <Image source={item.image} style={styles.newsImage} />
-      <View style={styles.newsContent}>
-        <Text style={styles.newsTitle}>{item.title}</Text>
-        <Text style={styles.newsSummary}>{item.summary}</Text>
-      </View>
-    </Pressable>
-  );
+  const handleToggle = (item: (typeof news)[number]) => {
+    const status = getStatus(item.id);
+    if (status === 'none') {
+      addItem(item);
+    } else {
+      removeItem(item.id);
+    }
+  };
+
+  const renderItem = ({ item }: { item: (typeof news)[number] }) => {
+    const status = getStatus(item.id);
+    return (
+      <Pressable
+        style={styles.newsItem}
+        onPress={() =>
+          router.push({
+            pathname: '/news/[id]',
+            params: { id: item.id, title: item.title },
+          })
+        }
+      >
+        <Image source={item.image} style={styles.newsImage} />
+        <View style={styles.newsContent}>
+          <Text style={styles.newsTitle}>{item.title}</Text>
+          <Text style={styles.newsSummary}>{item.summary}</Text>
+        </View>
+        <Pressable style={styles.readLaterIcon} onPress={() => handleToggle(item)} hitSlop={8}>
+          <FontAwesome
+            name={status === 'none' ? 'clock-o' : status === 'unread' ? 'clock-o' : 'check-circle'}
+            size={18}
+            color={status === 'none' ? '#ccc' : '#0066cc'}
+          />
+        </Pressable>
+      </Pressable>
+    );
+  };
 
   return (
     <FlatList
@@ -115,6 +106,7 @@ const styles = StyleSheet.create({
     padding: 15,
     backgroundColor: '#fff',
     marginBottom: 1,
+    alignItems: 'center',
   },
   newsImage: {
     width: 100,
@@ -134,5 +126,8 @@ const styles = StyleSheet.create({
   newsSummary: {
     fontSize: 14,
     color: '#666',
+  },
+  readLaterIcon: {
+    padding: 8,
   },
 });
