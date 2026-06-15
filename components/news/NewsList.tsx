@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import { recordRead } from '@/src/services/historyService';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -76,15 +77,13 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
   const renderItem = ({ item }: { item: { id: number; title: string; summary: string; image: string } }) => (
     <Pressable
       style={styles.newsItem}
-      onPress={() =>
+      onPress={() => {
+        recordRead(item);
         router.push({
           pathname: '/news/[id]',
-          params: {
-            id: item.id,
-            title: item.title,
-          },
-        })
-      }
+          params: { id: item.id, title: item.title },
+        });
+      }}
     >
       <Image source={item.image} style={styles.newsImage} />
       <View style={styles.newsContent}>

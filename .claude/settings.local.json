@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find node_modules/expo-router -name *.d.ts -o -name *.js)",
+      "Bash(xargs grep:*)",
+      "Bash(npm install:*)",
+      "Bash(npx expo:*)",
+      "Bash(npx tsc:*)",
+      "Bash(echo \"=== exit: $PIPESTATUS[0] ===\")"
+    ]
+  }
+}

@@ -2,6 +2,8 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { useEffect } from 'react';
+import { recordRead } from '@/src/services/historyService';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
@@ -25,6 +27,15 @@ export default function NewsDetailScreen() {
     images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
     tags: ['人工智能', '科技创新', '医疗科技'],
   };
+
+  useEffect(() => {
+    recordRead({
+      id: Number(id),
+      title: String(title),
+      images: newsDetail.images,
+      content: newsDetail.content,
+    });
+  }, [id]);
 
   return (
     <>

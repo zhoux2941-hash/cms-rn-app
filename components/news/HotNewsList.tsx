@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { recordRead } from '@/src/services/historyService';
 
 export default function HotNewsList() {
   const news = [
@@ -43,15 +44,13 @@ export default function HotNewsList() {
         <Pressable
           key={item.id}
           style={styles.newsItem}
-          onPress={() =>
+          onPress={() => {
+            recordRead(item);
             router.push({
               pathname: '/news/[id]',
-              params: {
-                id: item.id,
-                title: item.title,
-              },
-            })
-          }
+              params: { id: item.id, title: item.title },
+            });
+          }}
         >
           <Image source={item.image} style={styles.newsImage} />
           <View style={styles.newsContent}>
