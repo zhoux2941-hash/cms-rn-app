@@ -4,4 +4,5 @@ export const API_ENDPOINTS = {
   NEWS_LIST: '/news/list',
   NEWS_DETAIL: '/news/detail',
   CATEGORIES: '/categories',
+  HOT_NEWS: '/news/hot',
 };

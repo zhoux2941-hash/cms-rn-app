@@ -44,5 +44,11 @@ export const newsService = {
   getCategories: async () => {
     const { data } = await api.get(API_ENDPOINTS.CATEGORIES);
     return data;
-  }
+  },
+
+  // 获取热榜新闻
+  getHotNewsList: async (): Promise<NewsItem[]> => {
+    const { data } = await api.get(API_ENDPOINTS.HOT_NEWS);
+    return data;
+  },
 };
