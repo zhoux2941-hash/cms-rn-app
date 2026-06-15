@@ -1,9 +1,10 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import type { NewsItem } from '@/src/types';
 
 export default function HotNewsList() {
-  const news = [
+  const news: NewsItem[] = [
     {
       id: 1,
       title: '科技创新引领未来：AI技术突破性进展',

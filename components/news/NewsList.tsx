@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import type { NewsItem } from '@/src/types';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -73,7 +74,7 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
     setTimeout(() => setRefreshing(false), 2000);
   }, []);
 
-  const renderItem = ({ item }: { item: { id: number; title: string; summary: string; image: string } }) => (
+  const renderItem = ({ item }: { item: NewsItem }) => (
     <Pressable
       style={styles.newsItem}
       onPress={() =>

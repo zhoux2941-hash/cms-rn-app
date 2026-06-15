@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /home/user -type f \\\\\\(-name *.tsx -o -name *.ts -o -name *.js -o -name *.json \\\\\\))",
+      "Read(//c/Users/123/**)",
+      "Read(//d/c/Users/123/**)",
+      "Bash(python3 /tmp/write_plan.py)",
+      "Read(//d/tmp/**)",
+      "Bash(/tmp/wp.py:*)",
+      "Bash(python3 /tmp/wp.py)",
+      "Bash(/tmp/wp2.py:*)",
+      "Bash(python3 /tmp/wp2.py)",
+      "Bash(/tmp/wp3.py:*)",
+      "Bash(python3 /tmp/wp3.py)",
+      "Bash(/tmp/wp4.py:*)",
+      "Bash(python3 /tmp/wp4.py)",
+      "Bash(/tmp/wp5.py:*)",
+      "Bash(python3 /tmp/wp5.py)",
+      "Bash(python3:*)",
+      "Bash(npx tsc:*)",
+      "Bash(node_modules/.bin/tsc --noEmit)",
+      "Bash(ls node_modules/.bin/tsc*)",
+      "Bash(npm install:*)"
+    ]
+  }
+}

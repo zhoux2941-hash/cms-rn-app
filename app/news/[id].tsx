@@ -1,10 +1,12 @@
-import { ScrollView, StyleSheet } from 'react-native';
-import { useLocalSearchParams, Stack } from 'expo-router';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
+import { useLocalSearchParams, Stack, router } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { FontAwesome } from '@expo/vector-icons';
+import type { NewsDetailParams } from '@/src/types';
 
 export default function NewsDetailScreen() {
-  const { id, title } = useLocalSearchParams();
+  const { id, title, topicId } = useLocalSearchParams() as unknown as NewsDetailParams;
 
   const newsDetail = {
     title: title as string,
@@ -30,6 +32,21 @@ export default function NewsDetailScreen() {
     <>
       <Stack.Screen options={{ title: title as string }} />
       <ScrollView style={styles.container}>
+        {topicId ? (
+          <Pressable
+            style={styles.backToTopic}
+            onPress={() =>
+              router.push({
+                pathname: '/topic/[id]',
+                params: { id: topicId, title: '专题' },
+              })
+            }
+          >
+            <FontAwesome name="folder-open-o" size={14} color="#2f95dc" />
+            <Text style={styles.backToTopicText}>返回专题</Text>
+          </Pressable>
+        ) : null}
+
         <Image source={newsDetail.images[0]} style={styles.headerImage} />
         <View style={styles.content}>
           <Text style={styles.title}>{newsDetail.title}</Text>
@@ -72,6 +89,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  backToTopic: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#e6f0f9',
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    gap: 6,
+  },
+  backToTopicText: {
+    fontSize: 14,
+    color: '#2f95dc',
+    fontWeight: '500',
   },
   headerImage: {
     width: '100%',
