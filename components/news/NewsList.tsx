@@ -1,11 +1,13 @@
 import { View, FlatList, StyleSheet, RefreshControl, Pressable } from 'react-native';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import { useTypography } from '@/contexts/TypographyContext';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
+  const { styles: typo } = useTypography();
   const [news] = useState([
     {
       id: 1,
@@ -67,6 +69,14 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
   }, [categoryId]);
   */
 
+  const s = useMemo(
+    () => ({
+      newsTitle: [baseStyles.newsTitle, typo.listItemTitle],
+      newsSummary: [baseStyles.newsSummary, typo.summary],
+    }),
+    [typo],
+  );
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     // TODO: 刷新数据
@@ -75,7 +85,7 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
 
   const renderItem = ({ item }: { item: { id: number; title: string; summary: string; image: string } }) => (
     <Pressable
-      style={styles.newsItem}
+      style={baseStyles.newsItem}
       onPress={() =>
         router.push({
           pathname: '/news/[id]',
@@ -86,10 +96,10 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
         })
       }
     >
-      <Image source={item.image} style={styles.newsImage} />
-      <View style={styles.newsContent}>
-        <Text style={styles.newsTitle}>{item.title}</Text>
-        <Text style={styles.newsSummary}>{item.summary}</Text>
+      <Image source={item.image} style={baseStyles.newsImage} />
+      <View style={baseStyles.newsContent}>
+        <Text style={s.newsTitle}>{item.title}</Text>
+        <Text style={s.newsSummary}>{item.summary}</Text>
       </View>
     </Pressable>
   );
@@ -100,12 +110,12 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
       renderItem={renderItem}
       keyExtractor={(item) => item.id.toString()}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      style={styles.container}
+      style={baseStyles.container}
     />
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
@@ -127,12 +137,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   newsTitle: {
-    fontSize: 16,
-    fontWeight: '500',
     marginBottom: 5,
   },
   newsSummary: {
-    fontSize: 14,
     color: '#666',
   },
 });

@@ -1,5 +1,6 @@
-import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
+import { Text } from '@/components/Themed';
 
 export default function NewsCategories() {
   const categories = [
@@ -40,6 +41,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   categoryItem: {
+    fontSize: 14,
     paddingHorizontal: 15,
     paddingVertical: 5,
     marginHorizontal: 5,

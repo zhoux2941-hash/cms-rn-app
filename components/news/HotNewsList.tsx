@@ -1,8 +1,22 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { useMemo } from 'react';
+import { StyleSheet, Pressable, View as RNView } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { Text, View } from '@/components/Themed';
+import { useTypography } from '@/contexts/TypographyContext';
 
 export default function HotNewsList() {
+  const { styles: typo } = useTypography();
+
+  const s = useMemo(
+    () => ({
+      sectionTitle: [baseStyles.sectionTitle, typo.sectionTitle],
+      newsTitle: [baseStyles.newsTitle, typo.listItemTitle],
+      newsSummary: [baseStyles.newsSummary, typo.summary],
+    }),
+    [typo],
+  );
+
   const news = [
     {
       id: 1,
@@ -37,12 +51,12 @@ export default function HotNewsList() {
   ];
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.sectionTitle}>热门新闻</Text>
+    <RNView style={baseStyles.container}>
+      <Text style={s.sectionTitle}>热门新闻</Text>
       {news.map((item) => (
         <Pressable
           key={item.id}
-          style={styles.newsItem}
+          style={baseStyles.newsItem}
           onPress={() =>
             router.push({
               pathname: '/news/[id]',
@@ -53,25 +67,23 @@ export default function HotNewsList() {
             })
           }
         >
-          <Image source={item.image} style={styles.newsImage} />
-          <View style={styles.newsContent}>
-            <Text style={styles.newsTitle}>{item.title}</Text>
-            <Text style={styles.newsSummary}>{item.summary}</Text>
+          <Image source={item.image} style={baseStyles.newsImage} />
+          <View style={baseStyles.newsContent}>
+            <Text style={s.newsTitle}>{item.title}</Text>
+            <Text style={s.newsSummary}>{item.summary}</Text>
           </View>
         </Pressable>
       ))}
-    </View>
+    </RNView>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     backgroundColor: '#fff',
     padding: 15,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
     marginBottom: 10,
   },
   newsItem: {
@@ -86,13 +98,12 @@ const styles = StyleSheet.create({
   newsContent: {
     flex: 1,
     marginLeft: 10,
+    backgroundColor: 'transparent',
   },
   newsTitle: {
-    fontSize: 16,
-    fontWeight: '500',
+    // fontSize & fontWeight come from typography context
   },
   newsSummary: {
-    fontSize: 14,
     color: '#666',
     marginTop: 5,
   },
