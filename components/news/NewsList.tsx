@@ -1,11 +1,21 @@
 import { View, FlatList, StyleSheet, RefreshControl, Pressable } from 'react-native';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { Text } from '@/components/Themed';
+import { useReadingTypography } from '@/contexts/TypographyContext';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
+  const tokens = useReadingTypography();
   const [refreshing, setRefreshing] = useState(false);
+
+  const dynamicStyles = useMemo(
+    () => ({
+      newsTitle: { fontSize: tokens.listTitleSize },
+      newsSummary: { fontSize: tokens.listSummarySize },
+    }),
+    [tokens]
+  );
   const [news] = useState([
     {
       id: 1,
@@ -88,8 +98,8 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
     >
       <Image source={item.image} style={styles.newsImage} />
       <View style={styles.newsContent}>
-        <Text style={styles.newsTitle}>{item.title}</Text>
-        <Text style={styles.newsSummary}>{item.summary}</Text>
+        <Text style={[styles.newsTitle, dynamicStyles.newsTitle]}>{item.title}</Text>
+        <Text style={[styles.newsSummary, dynamicStyles.newsSummary]}>{item.summary}</Text>
       </View>
     </Pressable>
   );
@@ -127,12 +137,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   newsTitle: {
-    fontSize: 16,
     fontWeight: '500',
     marginBottom: 5,
   },
   newsSummary: {
-    fontSize: 14,
     color: '#666',
   },
 });

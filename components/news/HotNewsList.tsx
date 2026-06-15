@@ -1,8 +1,22 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from '@/components/Themed';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { useMemo } from 'react';
+import { useReadingTypography } from '@/contexts/TypographyContext';
 
 export default function HotNewsList() {
+  const tokens = useReadingTypography();
+
+  const dynamicStyles = useMemo(
+    () => ({
+      sectionTitle: { fontSize: tokens.sectionTitleSize },
+      newsTitle: { fontSize: tokens.listTitleSize },
+      newsSummary: { fontSize: tokens.listSummarySize },
+    }),
+    [tokens]
+  );
+
   const news = [
     {
       id: 1,
@@ -38,7 +52,7 @@ export default function HotNewsList() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>热门新闻</Text>
+      <Text style={[styles.sectionTitle, dynamicStyles.sectionTitle]}>热门新闻</Text>
       {news.map((item) => (
         <Pressable
           key={item.id}
@@ -55,8 +69,8 @@ export default function HotNewsList() {
         >
           <Image source={item.image} style={styles.newsImage} />
           <View style={styles.newsContent}>
-            <Text style={styles.newsTitle}>{item.title}</Text>
-            <Text style={styles.newsSummary}>{item.summary}</Text>
+            <Text style={[styles.newsTitle, dynamicStyles.newsTitle]}>{item.title}</Text>
+            <Text style={[styles.newsSummary, dynamicStyles.newsSummary]}>{item.summary}</Text>
           </View>
         </Pressable>
       ))}
@@ -70,7 +84,6 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   sectionTitle: {
-    fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 10,
   },
@@ -88,11 +101,9 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   newsTitle: {
-    fontSize: 16,
     fontWeight: '500',
   },
   newsSummary: {
-    fontSize: 14,
     color: '#666',
     marginTop: 5,
   },

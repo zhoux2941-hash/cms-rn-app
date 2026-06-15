@@ -2,9 +2,21 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { useMemo } from 'react';
+import { useReadingTypography } from '@/contexts/TypographyContext';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
+  const tokens = useReadingTypography();
+
+  const dynamicStyles = useMemo(
+    () => ({
+      title: { fontSize: tokens.titleSize, lineHeight: tokens.titleLineHeight },
+      content: { fontSize: tokens.bodySize, lineHeight: tokens.bodyLineHeight },
+      meta: { fontSize: tokens.metaSize },
+    }),
+    [tokens]
+  );
 
   const newsDetail = {
     title: title as string,
@@ -31,16 +43,16 @@ export default function NewsDetailScreen() {
       <Stack.Screen options={{ title: title as string }} />
       <ScrollView style={styles.container}>
         <Image source={newsDetail.images[0]} style={styles.headerImage} />
-        <View style={styles.content}>
-          <Text style={styles.title}>{newsDetail.title}</Text>
+        <View style={styles.contentWrapper}>
+          <Text style={[styles.title, dynamicStyles.title]}>{newsDetail.title}</Text>
 
           <View style={styles.meta}>
             <View style={styles.metaLeft}>
-              <Text style={styles.source}>{newsDetail.source}</Text>
-              <Text style={styles.dot}>·</Text>
-              <Text style={styles.author}>{newsDetail.author}</Text>
+              <Text style={[styles.source, dynamicStyles.meta]}>{newsDetail.source}</Text>
+              <Text style={[styles.dot, dynamicStyles.meta]}>·</Text>
+              <Text style={[styles.author, dynamicStyles.meta]}>{newsDetail.author}</Text>
             </View>
-            <Text style={styles.time}>{newsDetail.publishTime}</Text>
+            <Text style={[styles.time, dynamicStyles.meta]}>{newsDetail.publishTime}</Text>
           </View>
 
           <View style={styles.tags}>
@@ -51,7 +63,7 @@ export default function NewsDetailScreen() {
             ))}
           </View>
 
-          <Text style={styles.content}>{newsDetail.content}</Text>
+          <Text style={[styles.articleText, dynamicStyles.content]}>{newsDetail.content}</Text>
 
           <View style={styles.imageGrid}>
             {newsDetail.images.slice(1).map((image, index) => (
@@ -77,11 +89,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 240,
   },
+  contentWrapper: {
+    padding: 15,
+  },
   title: {
-    fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
-    lineHeight: 32,
     paddingHorizontal: 5,
   },
   meta: {
@@ -98,21 +111,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   source: {
-    fontSize: 14,
     color: '#333',
     fontWeight: '500',
   },
   dot: {
-    fontSize: 14,
     color: '#666',
     marginHorizontal: 5,
   },
   author: {
-    fontSize: 14,
     color: '#666',
   },
   time: {
-    fontSize: 14,
     color: '#999',
   },
   tags: {
@@ -131,9 +140,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginBottom: 8,
   },
-  content: {
-    fontSize: 16,
-    lineHeight: 26,
+  articleText: {
     color: '#333',
     marginBottom: 20,
     paddingHorizontal: 5,
