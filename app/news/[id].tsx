@@ -2,65 +2,94 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { useEffect } from 'react';
+import { useSelectedVersion, useNewsDispatch } from '@/src/store/newsStore';
+import SourceSwitcher from '@/components/news/SourceSwitcher';
 
 export default function NewsDetailScreen() {
-  const { id, title } = useLocalSearchParams();
+  const { id } = useLocalSearchParams();
+  const articleId = Number(id);
+  const dispatch = useNewsDispatch();
+  const { article, version, detail } = useSelectedVersion(articleId);
 
-  const newsDetail = {
-    title: title as string,
-    publishTime: '2024-03-10 14:30',
-    author: '张记者',
-    source: '科技日报',
-    readCount: 2341,
-    content: `人工智能技术正在深刻改变着我们的生活方式。最新研究显示，AI在医疗诊断领域取得重大突破，准确率已达到95%以上。
+  // 进入详情页时标记已读
+  useEffect(() => {
+    if (articleId) {
+      dispatch({ type: 'MARK_READ', articleId });
+    }
+  }, [articleId, dispatch]);
 
-专家表示，这项技术将为偏远地区的医疗资源不足问题提供新的解决方案。通过AI辅助诊断系统，基层医院也能提供高质量的初步诊断服务。
+  if (!article) {
+    return (
+      <>
+        <Stack.Screen options={{ title: '文章不存在' }} />
+        <View style={styles.container}>
+          <Text style={styles.notFound}>文章不存在或已被删除</Text>
+        </View>
+      </>
+    );
+  }
 
-此外，AI技术在教育、交通等领域也展现出巨大潜力。例如：
-• 智能教育系统可以为学生提供个性化学习方案
-• 自动驾驶技术大幅提升道路安全性
-• 智能城市管理提高资源利用效率
-
-未来，随着技术的不断进步，AI将在更多领域发挥重要作用。`,
-    images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
-    tags: ['人工智能', '科技创新', '医疗科技'],
+  const handleSelectVersion = (versionId: string) => {
+    dispatch({ type: 'SELECT_VERSION', articleId, versionId });
   };
 
   return (
     <>
-      <Stack.Screen options={{ title: title as string }} />
+      <Stack.Screen options={{ title: article.title }} />
       <ScrollView style={styles.container}>
-        <Image source={newsDetail.images[0]} style={styles.headerImage} />
-        <View style={styles.content}>
-          <Text style={styles.title}>{newsDetail.title}</Text>
+        {/* 来源切换器 — 放在正文上方，让用户第一时间感知多来源 */}
+        <SourceSwitcher
+          versions={article.sourceVersions}
+          selectedVersionId={version?.versionId ?? ''}
+          onSelect={handleSelectVersion}
+        />
 
+        {/* 封面图 — 来自当前版本的 detail 或文章的 coverImage */}
+        {detail?.images?.[0] && (
+          <Image source={detail.images[0]} style={styles.headerImage} />
+        )}
+
+        <View style={styles.contentWrapper}>
+          {/* 标题 — 聚合层，不随来源变化 */}
+          <Text style={styles.title}>{article.title}</Text>
+
+          {/* Meta — 随来源变化 */}
           <View style={styles.meta}>
             <View style={styles.metaLeft}>
-              <Text style={styles.source}>{newsDetail.source}</Text>
+              <Text style={styles.source}>{version?.source.name}</Text>
               <Text style={styles.dot}>·</Text>
-              <Text style={styles.author}>{newsDetail.author}</Text>
+              <Text style={styles.author}>{version?.author}</Text>
             </View>
-            <Text style={styles.time}>{newsDetail.publishTime}</Text>
+            <Text style={styles.time}>{version?.publishTime}</Text>
           </View>
 
+          {/* 标签 — 聚合层，不随来源变化 */}
           <View style={styles.tags}>
-            {newsDetail.tags.map((tag, index) => (
+            {article.tags.map((tag, index) => (
               <Text key={index} style={styles.tag}>
                 {tag}
               </Text>
             ))}
           </View>
 
-          <Text style={styles.content}>{newsDetail.content}</Text>
+          {/* 正文 — 来自当前 SourceVersion.detail */}
+          <Text style={styles.bodyText}>
+            {detail?.content ?? '正文加载中...'}
+          </Text>
 
-          <View style={styles.imageGrid}>
-            {newsDetail.images.slice(1).map((image, index) => (
-              <Image key={index} source={image} style={styles.gridImage} />
-            ))}
-          </View>
+          {/* 配图网格 — 来自当前版本 */}
+          {detail && detail.images.length > 1 && (
+            <View style={styles.imageGrid}>
+              {detail.images.slice(1).map((image, index) => (
+                <Image key={index} source={image} style={styles.gridImage} />
+              ))}
+            </View>
+          )}
 
+          {/* Footer — 聚合层阅读数 */}
           <View style={styles.footer}>
-            <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
+            <Text style={styles.readCount}>阅读 {article.readCount}</Text>
           </View>
         </View>
       </ScrollView>
@@ -73,23 +102,33 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f5',
   },
+  notFound: {
+    textAlign: 'center',
+    marginTop: 100,
+    fontSize: 16,
+    color: '#999',
+  },
   headerImage: {
     width: '100%',
     height: 240,
   },
+  contentWrapper: {
+    paddingHorizontal: 15,
+    paddingTop: 20,
+    paddingBottom: 30,
+    backgroundColor: '#fff',
+  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 16,
     lineHeight: 32,
-    paddingHorizontal: 5,
   },
   meta: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
-    paddingHorizontal: 5,
+    marginBottom: 16,
     backgroundColor: 'transparent',
   },
   metaLeft: {
@@ -131,23 +170,23 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginBottom: 8,
   },
-  content: {
+  bodyText: {
     fontSize: 16,
     lineHeight: 26,
     color: '#333',
     marginBottom: 20,
-    paddingHorizontal: 5,
   },
   imageGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     marginBottom: 25,
-    paddingHorizontal: 5,
+    gap: 8,
     backgroundColor: 'transparent',
   },
   gridImage: {
     flex: 1,
+    minWidth: 120,
     height: 120,
-    marginHorizontal: 5,
     borderRadius: 8,
   },
   footer: {
