@@ -1,8 +1,12 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from '@/components/Themed';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function HotNewsList() {
+  const { colors } = useTheme();
+
   const news = [
     {
       id: 1,
@@ -37,7 +41,7 @@ export default function HotNewsList() {
   ];
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.card }]}>
       <Text style={styles.sectionTitle}>热门新闻</Text>
       {news.map((item) => (
         <Pressable
@@ -56,7 +60,7 @@ export default function HotNewsList() {
           <Image source={item.image} style={styles.newsImage} />
           <View style={styles.newsContent}>
             <Text style={styles.newsTitle}>{item.title}</Text>
-            <Text style={styles.newsSummary}>{item.summary}</Text>
+            <Text style={[styles.newsSummary, { color: colors.textMuted }]}>{item.summary}</Text>
           </View>
         </Pressable>
       ))}
@@ -66,7 +70,6 @@ export default function HotNewsList() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     padding: 15,
   },
   sectionTitle: {
@@ -93,7 +96,6 @@ const styles = StyleSheet.create({
   },
   newsSummary: {
     fontSize: 14,
-    color: '#666',
     marginTop: 5,
   },
 });

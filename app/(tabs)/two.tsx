@@ -2,8 +2,11 @@ import { StyleSheet, ScrollView, Pressable, Image } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { router } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function ProfileScreen() {
+  const { colors } = useTheme();
+
   const userInfo = {
     avatar: 'https://picsum.photos/100/100',
     nickname: '用户昵称',
@@ -18,26 +21,26 @@ export default function ProfileScreen() {
   ];
 
   const MenuItem = ({ title, icon, onPress }: { title: string; icon: string; onPress: () => void }) => (
-    <Pressable style={styles.menuItem} onPress={onPress}>
+    <Pressable style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={onPress}>
       <View style={styles.menuContent}>
-        <FontAwesome name={icon as any} size={20} color="#666" />
+        <FontAwesome name={icon as any} size={20} color={colors.icon} />
         <Text style={styles.menuText}>{title}</Text>
       </View>
-      <FontAwesome name="angle-right" size={20} color="#666" />
+      <FontAwesome name="angle-right" size={20} color={colors.textMuted} />
     </Pressable>
   );
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
+    <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { backgroundColor: colors.card }]}>
         <Image source={{ uri: userInfo.avatar }} style={styles.avatar} />
         <View style={styles.userInfo}>
           <Text style={styles.nickname}>{userInfo.nickname}</Text>
-          <Text style={styles.description}>{userInfo.description}</Text>
+          <Text style={[styles.description, { color: colors.textMuted }]}>{userInfo.description}</Text>
         </View>
       </View>
 
-      <View style={styles.menuContainer}>
+      <View style={[styles.menuContainer, { backgroundColor: colors.card }]}>
         {menuItems.map((item) => (
           <MenuItem key={item.id} title={item.title} icon={item.icon} onPress={() => router.push(item.route as any)} />
         ))}
@@ -49,10 +52,8 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
   header: {
-    backgroundColor: '#fff',
     padding: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -73,11 +74,9 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#666',
   },
   menuContainer: {
     marginTop: 10,
-    backgroundColor: '#fff',
   },
   menuItem: {
     flexDirection: 'row',
@@ -85,7 +84,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   menuContent: {
     flexDirection: 'row',
