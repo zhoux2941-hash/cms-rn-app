@@ -2,12 +2,16 @@ import { StyleSheet, ScrollView, Pressable, Image } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { router } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
+import { useAuth } from '@/src/contexts/AuthContext';
+import { mockCurrentUser } from '@/src/data/mockUsers';
 
 export default function ProfileScreen() {
+  const { user, isLoggedIn, login, logout } = useAuth();
+
   const userInfo = {
-    avatar: 'https://picsum.photos/100/100',
-    nickname: '用户昵称',
-    description: '这是个人简介',
+    avatar: isLoggedIn && user ? user.avatar : 'https://picsum.photos/100/100',
+    nickname: isLoggedIn && user ? user.name : '用户昵称',
+    description: isLoggedIn ? '已登录' : '这是个人简介',
   };
 
   const menuItems = [
@@ -42,6 +46,15 @@ export default function ProfileScreen() {
           <MenuItem key={item.id} title={item.title} icon={item.icon} onPress={() => router.push(item.route as any)} />
         ))}
       </View>
+
+      <Pressable
+        style={styles.authButton}
+        onPress={() => (isLoggedIn ? logout() : login(mockCurrentUser))}
+      >
+        <Text style={styles.authButtonText}>
+          {isLoggedIn ? '退出登录' : '立即登录'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -95,5 +108,18 @@ const styles = StyleSheet.create({
   menuText: {
     fontSize: 16,
     marginLeft: 15,
+  },
+  authButton: {
+    marginTop: 20,
+    marginHorizontal: 15,
+    backgroundColor: '#0066cc',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  authButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '500',
   },
 });

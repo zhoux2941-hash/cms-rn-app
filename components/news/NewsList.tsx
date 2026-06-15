@@ -1,8 +1,6 @@
-import { View, FlatList, StyleSheet, RefreshControl, Pressable } from 'react-native';
+import { FlatList, StyleSheet, RefreshControl } from 'react-native';
 import { useState, useCallback } from 'react';
-import { router } from 'expo-router';
-import { Image } from 'expo-image';
-import { Text } from '@/components/Themed';
+import NewsListItem from './NewsListItem';
 
 export default function NewsList({ categoryId }: { categoryId: number }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -74,24 +72,7 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
   }, []);
 
   const renderItem = ({ item }: { item: { id: number; title: string; summary: string; image: string } }) => (
-    <Pressable
-      style={styles.newsItem}
-      onPress={() =>
-        router.push({
-          pathname: '/news/[id]',
-          params: {
-            id: item.id,
-            title: item.title,
-          },
-        })
-      }
-    >
-      <Image source={item.image} style={styles.newsImage} />
-      <View style={styles.newsContent}>
-        <Text style={styles.newsTitle}>{item.title}</Text>
-        <Text style={styles.newsSummary}>{item.summary}</Text>
-      </View>
-    </Pressable>
+    <NewsListItem item={item} />
   );
 
   return (
@@ -109,30 +90,5 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
-  },
-  newsItem: {
-    flexDirection: 'row',
-    padding: 15,
-    backgroundColor: '#fff',
-    marginBottom: 1,
-  },
-  newsImage: {
-    width: 100,
-    height: 80,
-    borderRadius: 8,
-  },
-  newsContent: {
-    flex: 1,
-    marginLeft: 15,
-    backgroundColor: 'transparent',
-  },
-  newsTitle: {
-    fontSize: 16,
-    fontWeight: '500',
-    marginBottom: 5,
-  },
-  newsSummary: {
-    fontSize: 14,
-    color: '#666',
   },
 });

@@ -7,6 +7,9 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import { AuthProvider } from '@/src/contexts/AuthContext';
+import { CommentCountProvider } from '@/src/contexts/CommentCountContext';
+import { mockCommentCounts } from '@/src/data/mockComments';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -50,10 +53,14 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
+      <AuthProvider>
+        <CommentCountProvider initialCounts={mockCommentCounts}>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          </Stack>
+        </CommentCountProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

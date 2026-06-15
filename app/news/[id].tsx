@@ -2,9 +2,12 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import CommentSection from '@/components/comments/CommentSection';
+import { useCommentCount } from '@/src/contexts/CommentCountContext';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
+  const { getCommentCount } = useCommentCount();
 
   const newsDetail = {
     title: title as string,
@@ -60,9 +63,10 @@ export default function NewsDetailScreen() {
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.readCount}>阅读 {newsDetail.readCount}</Text>
+            <Text style={styles.readCount}>阅读 {newsDetail.readCount} · 评论 {getCommentCount(Number(id))}</Text>
           </View>
         </View>
+        <CommentSection articleId={Number(id)} />
       </ScrollView>
     </>
   );
