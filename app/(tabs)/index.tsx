@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 import { View } from '@/components/Themed';
 import NewsCarousel from '@/components/news/NewsCarousel';
 import NewsCategories from '@/components/news/NewsCategories';
+import NewsTopics from '@/components/news/NewsTopics';
 import HotNewsList from '@/components/news/HotNewsList';
 
 export default function HomeScreen() {
@@ -17,12 +18,13 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <ScrollView 
-      style={styles.container} 
+    <ScrollView
+      style={styles.container}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <NewsCarousel />
       <NewsCategories />
+      <NewsTopics />
       <HotNewsList />
     </ScrollView>
   );

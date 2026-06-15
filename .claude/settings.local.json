@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"const p=require.resolve\\(''''expo/tsconfig.base''''\\); console.log\\(p\\); console.log\\(require\\(''''fs''''\\).readFileSync\\(p,''''utf8''''\\)\\)\")",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(echo \"=== tsc exit: $PIPESTATUS[0] ===\")",
+      "Bash(npx jest:*)",
+      "Bash(echo \"=== jest exit: $PIPESTATUS[0] ===\")",
+      "Bash(echo \"=== install exit: $PIPESTATUS[0] ===\")"
+    ]
+  }
+}
