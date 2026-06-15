@@ -82,6 +82,8 @@ export default function NewsList({ categoryId }: { categoryId: number }) {
           params: {
             id: item.id,
             title: item.title,
+            image: item.image,
+            summary: item.summary,
           },
         })
       }

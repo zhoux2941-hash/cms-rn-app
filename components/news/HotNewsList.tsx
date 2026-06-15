@@ -49,6 +49,8 @@ export default function HotNewsList() {
               params: {
                 id: item.id,
                 title: item.title,
+                image: item.image,
+                summary: item.summary,
               },
             })
           }

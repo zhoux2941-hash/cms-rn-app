@@ -1,10 +1,12 @@
+import { useEffect } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { recordHistory } from '@/src/utils/historyStorage';
 
 export default function NewsDetailScreen() {
-  const { id, title } = useLocalSearchParams();
+  const { id, title, image, summary } = useLocalSearchParams();
 
   const newsDetail = {
     title: title as string,
@@ -25,6 +27,20 @@ export default function NewsDetailScreen() {
     images: ['https://picsum.photos/800/400?random=1', 'https://picsum.photos/800/400?random=2', 'https://picsum.photos/800/400?random=3'],
     tags: ['人工智能', '科技创新', '医疗科技'],
   };
+
+  // 记录阅读历史：id 变化时触发一次，同一篇文章不重复记录
+  useEffect(() => {
+    if (!id) return;
+    recordHistory({
+      id: Number(id),
+      title: (title as string) || '',
+      // 优先用列表页传来的 summary，没有则从 content 截取
+      summary: (summary as string) || newsDetail.content.slice(0, 60) + '...',
+      // 优先用列表页传来的 image，没有则取详情页首图
+      image: (image as string) || newsDetail.images[0] || '',
+      readAt: Date.now(),
+    });
+  }, [id]);
 
   return (
     <>
