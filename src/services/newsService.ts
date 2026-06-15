@@ -1,29 +1,12 @@
 import axios from 'axios';
 import { API_BASE_URL, API_ENDPOINTS } from './config';
 
+export type { NewsItem, NewsDetail, AuthorRef, Author } from '@/src/types';
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
 });
-
-export interface NewsItem {
-  id: number;
-  title: string;
-  summary: string;
-  image: string;
-}
-
-export interface NewsDetail {
-  id: number;
-  title: string;
-  content: string;
-  publishTime: string;
-  author: string;
-  source: string;
-  images: string[];
-  tags: string[];
-  readCount: number;
-}
 
 export const newsService = {
   // 获取新闻列表
@@ -44,5 +27,11 @@ export const newsService = {
   getCategories: async () => {
     const { data } = await api.get(API_ENDPOINTS.CATEGORIES);
     return data;
-  }
+  },
+
+  // 获取作者信息
+  getAuthorProfile: async (id: number) => {
+    const { data } = await api.get(`${API_ENDPOINTS.AUTHOR_PROFILE}/${id}`);
+    return data;
+  },
 };

@@ -1,15 +1,17 @@
-import { ScrollView, StyleSheet } from 'react-native';
-import { useLocalSearchParams, Stack } from 'expo-router';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
+import { useLocalSearchParams, Stack, router } from 'expo-router';
 import { Text, View } from '@/components/Themed';
 import { Image } from 'expo-image';
+import { NEWS_DETAILS } from '@/src/mocks/data';
 
 export default function NewsDetailScreen() {
   const { id, title } = useLocalSearchParams();
 
-  const newsDetail = {
+  const newsDetail = NEWS_DETAILS[Number(id)] ?? {
+    id: Number(id),
     title: title as string,
     publishTime: '2024-03-10 14:30',
-    author: '张记者',
+    author: { id: 1, name: '张记者' },
     source: '科技日报',
     readCount: 2341,
     content: `人工智能技术正在深刻改变着我们的生活方式。最新研究显示，AI在医疗诊断领域取得重大突破，准确率已达到95%以上。
@@ -38,7 +40,16 @@ export default function NewsDetailScreen() {
             <View style={styles.metaLeft}>
               <Text style={styles.source}>{newsDetail.source}</Text>
               <Text style={styles.dot}>·</Text>
-              <Text style={styles.author}>{newsDetail.author}</Text>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: '/author/[id]',
+                    params: { id: newsDetail.author.id, name: newsDetail.author.name },
+                  })
+                }
+              >
+                <Text style={styles.authorLink}>{newsDetail.author.name}</Text>
+              </Pressable>
             </View>
             <Text style={styles.time}>{newsDetail.publishTime}</Text>
           </View>
@@ -107,9 +118,9 @@ const styles = StyleSheet.create({
     color: '#666',
     marginHorizontal: 5,
   },
-  author: {
+  authorLink: {
     fontSize: 14,
-    color: '#666',
+    color: '#0066cc',
   },
   time: {
     fontSize: 14,
